@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="430" viewBox="0 0 920 430" role="img" aria-label="OpenShield terminal output">
+  <rect width="920" height="430" rx="14" fill="#0a0f14"/>
+  <rect width="920" height="44" rx="14" fill="#131a22"/>
+  <circle cx="28" cy="22" r="7" fill="#f87171"/>
+  <circle cx="52" cy="22" r="7" fill="#fbbf24"/>
+  <circle cx="76" cy="22" r="7" fill="#34d399"/>
+  <text x="460" y="28" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="14" fill="#94a3b8">openshield — zsh</text>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="16">
+    <text x="28" y="84" fill="#e2e8f0"><tspan fill="#34d399">$</tspan> python openshield.py examples/demo.env</text>
+    <text x="28" y="120" fill="#f8fafc">OpenShield v0.5.0</text>
+    <text x="28" y="146" fill="#475569">--------------------------------------------------------</text>
+    <text x="28" y="174" fill="#e2e8f0"><tspan fill="#f87171">[HIGH]</tspan>   demo.env:6:  DEBUG (OS001) — Debug mode enabled</text>
+    <text x="28" y="202" fill="#e2e8f0"><tspan fill="#fbbf24">[MEDIUM]</tspan> demo.env:7:  APP_ENV (OS002) — Non-production env</text>
+    <text x="28" y="230" fill="#e2e8f0"><tspan fill="#f87171">[HIGH]</tspan>   demo.env:9:  SESSION_COOKIE_SECURE (OS003)</text>
+    <text x="28" y="258" fill="#e2e8f0"><tspan fill="#f87171">[HIGH]</tspan>   demo.env:12: ALLOWED_HOSTS (OS007) — Wildcard hosts</text>
+    <text x="28" y="286" fill="#e2e8f0"><tspan fill="#f87171">[HIGH]</tspan>   demo.env:13: SSL_VERIFY (OS010) — TLS check off</text>
+    <text x="28" y="314" fill="#e2e8f0"><tspan fill="#f87171">[HIGH]</tspan>   demo.env:16: SECRET_KEY (OS100) — Sensitive field</text>
+    <text x="28" y="342" fill="#475569">--------------------------------------------------------</text>
+    <text x="28" y="370" fill="#f8fafc">Findings: 9 (7 high, 2 medium)</text>
+    <text x="28" y="402" fill="#94a3b8">exit code 1 — ready to gate your CI ✅</text>
+  </g>
+</svg>
