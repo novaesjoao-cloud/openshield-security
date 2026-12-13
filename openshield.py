@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 RULES = {
     "DEBUG": (
@@ -35,6 +35,17 @@ RULES = {
     ),
 }
 
+SENSITIVE_FIELDS = {
+    "API_KEY",
+    "SECRET_KEY",
+    "ACCESS_TOKEN",
+    "DATABASE_PASSWORD",
+    "PRIVATE_KEY",
+    "CLIENT_SECRET",
+    "PASSWORD",
+    "AUTH_TOKEN",
+}
+
 
 def scan_config(path):
     findings = []
@@ -54,15 +65,26 @@ def scan_config(path):
 
         key, value = line.split("=", 1)
         key = key.strip().upper()
-        value = value.strip().strip("\"'").lower()
+        value = value.strip().strip("\"'")
+
+        if key in SENSITIVE_FIELDS and value:
+            findings.append((
+                number,
+                key,
+                "Review sensitive configuration. "
+                "Avoid committing credentials to "
+                "version control."
+            ))
 
         if key in RULES:
             unsafe, recommendation = RULES[key]
 
-            if value in unsafe:
-                findings.append(
-                    (number, key, recommendation)
-                )
+            if value.lower() in unsafe:
+                findings.append((
+                    number,
+                    key,
+                    recommendation
+                ))
 
     return findings
 
