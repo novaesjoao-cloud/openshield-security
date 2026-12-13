@@ -2,9 +2,11 @@
 #!/usr/bin/env python3
 
 import argparse
+import json
+import sys
 from pathlib import Path
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 RULES = {
     "DEBUG": (
@@ -13,7 +15,7 @@ RULES = {
     ),
     "APP_ENV": (
         {"development", "dev"},
-        "Use a production environment in deployment."
+        "Use a production environment."
     ),
     "SESSION_COOKIE_SECURE": (
         {"false", "0", "no"},
@@ -55,14 +57,30 @@ def scan_config(path):
         value = value.strip().strip("\"'").lower()
 
         if key in RULES:
-            unsafe_values, recommendation = RULES[key]
+            unsafe, recommendation = RULES[key]
 
-            if value in unsafe_values:
+            if value in unsafe:
                 findings.append(
                     (number, key, recommendation)
                 )
 
     return findings
+
+
+def generate_report(findings):
+    return {
+        "tool": "OpenShield",
+        "version": VERSION,
+        "total_findings": len(findings),
+        "findings": [
+            {
+                "line": number,
+                "rule": key,
+                "recommendation": recommendation
+            }
+            for number, key, recommendation in findings
+        ]
+    }
 
 
 def main():
@@ -76,33 +94,46 @@ def main():
     )
 
     parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Output results in JSON format"
+    )
+
+    parser.add_argument(
         "--version",
         action="version",
         version=VERSION
     )
 
     args = parser.parse_args()
-    path = Path(args.file)
-
-    print(f"OpenShield v{VERSION}")
-    print("Local Security Configuration Audit")
-    print("-" * 40)
 
     try:
-        findings = scan_config(path)
+        findings = scan_config(Path(args.file))
     except (OSError, UnicodeError):
-        print("[ERROR] Unable to read the file.")
+        print(
+            "Error: Unable to read file.",
+            file=sys.stderr
+        )
         return 2
 
-    for number, key, recommendation in findings:
-        print(f"[WARNING] Line {number}: {key}")
-        print(f"Recommendation: {recommendation}")
+    if args.json:
+        print(json.dumps(
+            generate_report(findings),
+            indent=2
+        ))
+    else:
+        print(f"OpenShield v{VERSION}")
+        print("-" * 40)
 
-    print("-" * 40)
-    print(f"Findings: {len(findings)}")
+        for number, key, recommendation in findings:
+            print(f"[WARNING] Line {number}: {key}")
+            print(f"Recommendation: {recommendation}")
 
-    if not findings:
-        print("No known issues detected.")
+        print("-" * 40)
+        print(f"Findings: {len(findings)}")
+
+        if not findings:
+            print("No known issues detected.")
 
     return 1 if findings else 0
 
