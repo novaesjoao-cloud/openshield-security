@@ -25,7 +25,7 @@ jobs:
         run: python -m pip install pip-audit
 
       - name: Create demonstration requirements
-        run: echo "idna==3.10" > demo-requirements.txt
+        run: echo "idna==3.15" > demo-requirements.txt
 
       - name: Run OpenShield dependency audit
         run: python audit_dependencies.py demo-requirements.txt
