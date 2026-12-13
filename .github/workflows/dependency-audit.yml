@@ -1,0 +1,31 @@
+
+name: OpenShield Dependency Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install audit tool
+        run: python -m pip install pip-audit
+
+      - name: Create demonstration requirements
+        run: echo "idna==3.10" > demo-requirements.txt
+
+      - name: Run OpenShield dependency audit
+        run: python audit_dependencies.py demo-requirements.txt
