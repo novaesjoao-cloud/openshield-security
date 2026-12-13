@@ -1,4 +1,8 @@
 
+<p align="center">
+  <img src="./logo.png" alt="OpenShield Security" width="280">
+</p>
+
 # 🛡️ OpenShield Security
 
 ![Version](https://img.shields.io/badge/version-0.4.0-blue)
