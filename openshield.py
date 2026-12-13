@@ -1,0 +1,111 @@
+
+#!/usr/bin/env python3
+
+import argparse
+from pathlib import Path
+
+VERSION = "0.1.0"
+
+RULES = {
+    "DEBUG": (
+        {"true", "1", "yes"},
+        "Disable debug mode in production."
+    ),
+    "APP_ENV": (
+        {"development", "dev"},
+        "Use a production environment in deployment."
+    ),
+    "SESSION_COOKIE_SECURE": (
+        {"false", "0", "no"},
+        "Enable secure session cookies."
+    ),
+    "SESSION_COOKIE_HTTPONLY": (
+        {"false", "0", "no"},
+        "Enable HttpOnly session cookies."
+    ),
+    "ALLOWED_HOSTS": (
+        {"*"},
+        "Restrict allowed hosts."
+    ),
+    "SSL_VERIFY": (
+        {"false", "0", "no"},
+        "Enable SSL certificate verification."
+    ),
+}
+
+
+def scan_config(path):
+    findings = []
+
+    content = path.read_text(encoding="utf-8")
+
+    for number, line in enumerate(
+        content.splitlines(), start=1
+    ):
+        line = line.strip()
+
+        if not line or line.startswith("#"):
+            continue
+
+        if "=" not in line:
+            continue
+
+        key, value = line.split("=", 1)
+        key = key.strip().upper()
+        value = value.strip().strip("\"'").lower()
+
+        if key in RULES:
+            unsafe_values, recommendation = RULES[key]
+
+            if value in unsafe_values:
+                findings.append(
+                    (number, key, recommendation)
+                )
+
+    return findings
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="OpenShield Security Toolkit"
+    )
+
+    parser.add_argument(
+        "file",
+        help="Local configuration file to inspect"
+    )
+
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=VERSION
+    )
+
+    args = parser.parse_args()
+    path = Path(args.file)
+
+    print(f"OpenShield v{VERSION}")
+    print("Local Security Configuration Audit")
+    print("-" * 40)
+
+    try:
+        findings = scan_config(path)
+    except (OSError, UnicodeError):
+        print("[ERROR] Unable to read the file.")
+        return 2
+
+    for number, key, recommendation in findings:
+        print(f"[WARNING] Line {number}: {key}")
+        print(f"Recommendation: {recommendation}")
+
+    print("-" * 40)
+    print(f"Findings: {len(findings)}")
+
+    if not findings:
+        print("No known issues detected.")
+
+    return 1 if findings else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
